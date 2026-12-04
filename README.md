@@ -1,9 +1,12 @@
 # Awesome-DynRF
-<div style="text-align: center;">
 
-[![arXiv](https://img.shields.io/badge/arXiv-2505.10049-b31b1b.svg)](https://arxiv.org/abs/2505.10049)
+**[Open the paper explorer](https://mililab.github.io/Awesome-DynRF/)** · **[Contribute a paper](CONTRIBUTING.md)**
 
-</div>
+## Latest updates
+
+- **December 2026 — Paper explorer and contributions.** Browse and filter the literature by topic, venue, or year. To suggest a paper, follow the contribution guide and submit it for review.
+- **December 2026 — Literature update.** Expanded the catalog to cover the revised survey bibliography and additional related work. Paper entries include PDF, project, and code links where available.
+- **May 2025 — Survey preprint.** [*Advances in Radiance Field for Dynamic Scene: From Neural Field to Gaussian Field* (arXiv:2505.10049)](https://arxiv.org/abs/2505.10049).
 
 ![Overview figure](./assets/roadmap.png)
 
@@ -12,8 +15,6 @@
 **Diverse methodological approaches under a unified representational framework**
 
 </div>
-
-More content and details can be found in our Survey Paper: [Advances in Radiance Field for Dynamic Scene: From Neural Field to Gaussian Field](https://arxiv.org/abs/2505.10049).
 
 # 🔍 Contents
 1. [Abstract](#-1-abstract)
@@ -132,8 +133,6 @@ Year refers to the associated dataset or system publication. The capture column 
 
 
 # 📜 4. Paper Lists
-
-[Open the paper explorer](https://mililab.github.io/Awesome-DynRF/) · [Download the standalone search page](https://raw.githubusercontent.com/MiliLab/Awesome-DynRF/main/index.html) · [Contribute a paper](CONTRIBUTING.md)
 
 The paper title opens a bibliographic source. PDF, project and code links are listed where identified. Reference design and capture labels in the explorer follow the survey's method tables.
 
