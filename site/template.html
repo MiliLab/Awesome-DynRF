@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Awesome-DynRF · Paper explorer</title>
+<style>
+:root{color-scheme:light;--ink:#192e32;--muted:#506468;--line:#cfdbd8;--green:#075e54}*{box-sizing:border-box}body{margin:0;background:#f8faf7;color:var(--ink);font:16px/1.48 Inter,system-ui,sans-serif}header{border-bottom:1px solid var(--line);background:white}nav,main{max-width:1180px;margin:auto;padding:16px 4vw}nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}nav strong{margin-right:auto}a{color:var(--green);text-underline-offset:3px}main{padding-top:32px}h1{font:clamp(34px,5vw,59px)/1.12 Georgia,serif;margin:0 0 13px;font-weight:normal;letter-spacing:-.045em}.intro{margin:0 0 25px;color:var(--muted)}fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:12px}label{font-size:.82rem;font-weight:600;color:var(--muted)}input,select,button{font:inherit;color:var(--ink)}input[type=search],select{display:block;margin-top:5px;border:1px solid #a2b4b1;background:white;min-height:43px;border-radius:5px;width:100%;padding:6px 10px}button{border:1px solid #a2b4b1;background:white;border-radius:5px;padding:6px 13px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.bar,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0}.bar output{margin-left:auto}.row{border-top:1px solid var(--line);padding:17px 0;display:grid;grid-template-columns:112px 1fr;gap:14px}.year{color:var(--green);font-weight:650}.year small,small{display:block;font-size:.83rem;color:var(--muted)}h2{font:600 1.09rem/1.35 Inter,system-ui,sans-serif;margin:0 0 5px}h2 a{color:var(--ink);text-decoration:none}a:hover{text-decoration:underline}.links{display:flex;gap:14px;flex-wrap:wrap;font-size:.87rem;margin-top:6px}footer{justify-content:center}#empty{margin:40px 0}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ce7900;outline-offset:2px}@media(max-width:760px){fieldset{grid-template-columns:1fr 1fr}.row{grid-template-columns:80px 1fr}main{padding-top:22px}}@media(max-width:450px){fieldset label:first-child{grid-column:1/-1}.bar output{margin-left:0}.row{grid-template-columns:1fr;gap:3px}.year small{display:inline;margin-left:8px}}
+</style>
+<header><nav aria-label="Repository"><strong>Awesome-DynRF</strong><a href="https://arxiv.org/abs/2505.10049">Read the survey</a><a href="https://github.com/MiliLab/Awesome-DynRF/blob/main/CONTRIBUTING.md">Contribute</a></nav></header>
+<main><h1>Dynamic scene papers</h1><p class="intro">A searchable companion to <em>Advances in Radiance Field for Dynamic Scene</em>.</p>
+<fieldset aria-label="Filter papers"><label>Search<input type="search" id="query" placeholder="Title, method, author or keyword"></label><label>Category<select id="category"></select></label><label>Venue<select id="venue"></select></label><label>Year<select id="year"></select></label></fieldset>
+<div class="bar"><label><input type="checkbox" id="code"> With code</label><button id="clear">Clear filters</button><output id="count" aria-live="polite"></output></div>
+<section id="results" aria-label="Papers"></section><p hidden id="empty">No papers match these filters. Try a shorter search or clear the filters.</p><footer><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></footer></main>
+<script type="application/json" id="catalog">CATALOG_JSON</script>
+<script>
+'use strict';
+const papers=JSON.parse(document.querySelector('#catalog').textContent);
+const el=id=>document.getElementById(id);
+const filters=['category','venue','year'];
+const fold=s=>String(s).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'');
+const terms=papers.map(p=>fold([p.title,p.authors,p.method,p.category,p.topic,p.input,p.venue,p.year,p.reference].filter(Boolean).join(' ')));
+for(const id of filters){
+  el(id).add(new Option('All '+({category:'categories',venue:'venues',year:'years'})[id],''));
+  const values=[...new Set(papers.map(p=>p[id]))].sort((a,b)=>id==='year'?b-a:String(a).localeCompare(b));
+  for(const value of values) el(id).add(new Option(String(value),String(value)));
+}
+let current=0;
+const size=25;
+function node(tag,text,cls){
+  const n=document.createElement(tag);
+  if(text)n.textContent=text;if(cls)n.className=cls;return n;
+}
+function link(label,url){
+  const a=node('a',label);a.href=url;return a;
+}
+function render(){
+  const tokens=fold(el('query').value.trim()).split(/\s+/).filter(Boolean);
+  const matches=papers.filter((p,i)=>tokens.every(t=>terms[i].includes(t)) &&
+    filters.every(f=>!el(f).value || String(p[f])===el(f).value) && (!el('code').checked || p.code));
+  const pages=Math.ceil(matches.length/size);
+  current=Math.max(0,Math.min(current,pages-1));el('results').replaceChildren();
+  for(const p of matches.slice(current*size,(current+1)*size)){
+    const row=node('article','','row'), stamp=node('div',String(p.year),'year');
+    stamp.append(node('small',p.venue));const body=node('div'),h=node('h2');
+    h.append(link(p.title,p.sources[0]));body.append(h);
+    if(p.authors)body.append(node('small',p.authors.split('; ').slice(0,4).join(' · ')+(p.authors.split('; ').length>4?' et al.':'')));
+    const info=[p.category,p.topic,p.method,p.input,p.reference?'Ref. '+p.reference:''].filter(Boolean);
+    body.append(node('small',info.join(' · ')));
+    const links=node('div','','links');
+    for(const [key,label] of [['pdf','PDF'],['project','Project'],['code','Code']])if(p[key])links.append(link(label,p[key]));
+    links.append(link('Publication record',p.sources[0]),link('Second source',p.sources[1]));
+    body.append(links);row.append(stamp,body);el('results').append(row);
+  }
+  el('count').textContent=matches.length+' of '+papers.length+' papers';
+  el('empty').hidden=!!matches.length;el('page').textContent=pages?'Page '+(current+1)+' of '+pages:'';
+  el('prev').disabled=current===0;el('next').disabled=current+1>=pages;
+}
+for(const id of ['query','code',...filters])el(id).addEventListener('input',()=>{current=0;render()});
+el('clear').onclick=()=>{el('query').value='';el('code').checked=false;for(const f of filters)el(f).value='';current=0;render()};
+el('prev').onclick=()=>{current--;render()};el('next').onclick=()=>{current++;render()};render();
+</script></html>
